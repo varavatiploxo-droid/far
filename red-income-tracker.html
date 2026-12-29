@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Красная касса — учёт пополнений</title>
+<meta name="description" content="Личный учёт пополнений: счёта, деньги по дням, скриншоты и статистика.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23b91c1c'/%3E%3Ctext%20x='32'%20y='46'%20font-size='36'%20font-family='Georgia,serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fbbf24'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--gold:#fbbf24;--gold-2:#f59e0b;--gold-3:#fcd34d;--ink:#fff7ed;--muted:#fca5a5;--soft:#fecaca;--glass:rgba(255,238,232,.075);--glass-2:rgba(255,238,232,.13);--border:rgba(255,255,255,.16);--border-strong:rgba(255,255,255,.28);--danger:#f87171;--good:#4ade80;--shadow:0 12px 32px rgba(0,0,0,.38)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.55;padding-bottom:56px;background:radial-gradient(1100px 700px at 85% -10%,rgba(239,68,68,.30),transparent 60%),radial-gradient(900px 650px at -12% 112%,rgba(251,191,36,.15),transparent 55%),linear-gradient(165deg,#2b0606 0%,#571010 38%,#7f1d1d 62%,#3d0808 100%);background-attachment:fixed}
+.bg-decor{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 22% 18%,rgba(255,255,255,.05),transparent 45%),repeating-linear-gradient(115deg,transparent 0 34px,rgba(255,255,255,.028) 34px 35px)}
+.bg-decor::after{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20px 24px,rgba(255,255,255,.16) 50%,transparent 51%);background-size:46px 46px;opacity:.45}
+.glass{background:var(--glass);border:1px solid var(--border);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;box-shadow:var(--shadow)}
+.glass-strong{background:var(--glass-2);border:1px solid var(--border-strong);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.hidden{display:none!important}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px clamp(16px,4vw,40px);background:rgba(30,4,4,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:800;color:#3b0707;background:linear-gradient(140deg,var(--gold-3),var(--gold-2));box-shadow:0 6px 18px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.5);flex:0 0 auto}
+.brand-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-text strong{font-size:19px;white-space:nowrap}
+.brand-text small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today{color:var(--soft);font-size:13px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:transform .15s ease,box-shadow .2s,background .2s,filter .2s;text-decoration:none;font-family:inherit;line-height:1.2;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-green{background:linear-gradient(140deg,#4ade80,#16a34a);color:#04190a;border-color:rgba(74,222,128,.55);box-shadow:0 8px 22px rgba(22,163,74,.4)}
+.btn-green:hover{transform:translateY(-1px);filter:brightness(1.07);box-shadow:0 10px 28px rgba(22,163,74,.5)}
+.btn-gold{background:linear-gradient(140deg,var(--gold-3),var(--gold-2));color:#3b0707;border-color:rgba(251,191,36,.55);box-shadow:0 8px 22px rgba(245,158,11,.38)}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(245,158,11,.5)}
+.btn-ghost{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.15)}
+.btn-danger{background:linear-gradient(140deg,#ef4444,#b91c1c);color:#fff;border-color:rgba(239,68,68,.5);box-shadow:0 8px 20px rgba(220,38,38,.4)}
+.btn-danger:hover{filter:brightness(1.09)}
+.btn-small{padding:8px 13px;font-size:13px;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 6px}
+.stat{border-radius:18px;padding:15px 17px;display:flex;flex-direction:column;gap:3px;min-height:106px}
+.stat-l{color:var(--muted);font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.stat-v{font-size:clamp(19px,2.3vw,28px);font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat-f{color:var(--soft);font-style:normal;font-size:12px}
+.stat-gold{background:linear-gradient(140deg,rgba(251,191,36,.18),rgba(251,191,36,.04));border-color:rgba(251,191,36,.42);box-shadow:0 0 36px rgba(245,158,11,.22),var(--shadow)}
+.stat-gold .stat-v{color:var(--gold-2)}
+.section{margin-top:30px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.section-head h2{margin:0 0 3px;font-size:22px}
+.section-head p{margin:0;color:var(--muted);font-size:13.5px}
+.move-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.45);color:#bbf7d0;padding:10px 14px;border-radius:14px;margin-bottom:12px;font-size:13.5px;font-weight:600}
+.accounts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.account{display:flex;flex-direction:column;gap:11px;padding:15px 15px 12px;position:relative;border-radius:22px;transition:box-shadow .2s,transform .2s}
+.account.moving{border:2px dashed rgba(74,222,128,.85);box-shadow:0 0 0 4px rgba(74,222,128,.22),var(--shadow);cursor:grab}
+.account.moving *{pointer-events:none}
+.account.dragging{opacity:.38}
+.account.drop-before{box-shadow:inset 7px 0 0 #4ade80,var(--shadow)}
+.account.drop-after{box-shadow:inset -7px 0 0 #4ade80,var(--shadow)}
+.acc-head{display:flex;align-items:flex-start;gap:11px}
+.acc-ico{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:Georgia,serif;font-weight:800;font-size:21px;color:#2c0707;background:linear-gradient(140deg,var(--gold-3),var(--gold-2))}
+.acc-title{min-width:0;flex:1}
+.acc-title h3{margin:0;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-title small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.acc-total{font-size:20px;font-weight:800;color:var(--gold-2);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:4px}
+.txs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.tx{display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:7px 9px}
+.tx-thumb{flex:0 0 auto;width:42px;height:42px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:rgba(251,191,36,.15);color:var(--gold);border:1px solid rgba(251,191,36,.28);cursor:pointer;padding:0}
+.tx-thumb--empty{cursor:default;opacity:.8}
+.tx-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tx-thumb svg{width:20px;height:20px;stroke:currentColor;fill:none}
+.tx-body{flex:1;min-width:0}
+.tx-desc{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-desc.empty{color:rgba(254,202,202,.72);font-weight:500;font-style:italic}
+.tx-meta{color:rgba(254,202,202,.85);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tx-amount{font-weight:800;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.acc-txs{max-height:238px;overflow-y:auto;padding-right:3px}
+.acc-txs::-webkit-scrollbar{width:7px}
+.acc-txs::-webkit-scrollbar-thumb{background:rgba(254,202,202,.3);border-radius:4px}
+.tx-more{color:rgba(254,202,202,.7);font-size:12px;text-align:center;padding:2px 0;font-style:italic}
+.acc-add .btn{width:100%}
+.acc-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;position:relative}
+.acc-created{display:flex;flex-direction:column;font-size:11.5px;line-height:1.45;color:rgba(254,202,202,.85)}
+.acc-created b{color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid transparent;background:transparent;color:rgba(254,202,202,.85);cursor:pointer;transition:background .2s,color .2s;padding:0;flex:0 0 auto}
+.icon-btn:hover{background:rgba(239,68,68,.22);color:#fecaca;border-color:rgba(239,68,68,.3)}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none}
+.acc-more:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)}
+.acc-menu{position:absolute;bottom:calc(100% + 9px);right:0;z-index:30;min-width:185px;background:rgba(45,10,10,.97);border:1px solid var(--border-strong);border-radius:13px;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden;animation:pop .15s ease}
+.acc-menu-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 13px;background:transparent;border:0;color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.acc-menu-item svg{width:16px;height:16px;stroke:currentColor;fill:none;flex:0 0 auto}
+.acc-menu-item:hover{background:rgba(255,255,255,.09)}
+.acc-menu-item.danger{color:#fca5a5}
+.acc-menu-item.danger:hover{background:rgba(239,68,68,.22);color:#fecaca}
+.empty{border-radius:22px;padding:34px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:11px}
+.empty-ico{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-family:Georgia,serif;font-size:32px;font-weight:800;color:#3b0707;background:linear-gradient(140deg,var(--gold-3),var(--gold-2));box-shadow:0 8px 22px rgba(245,158,11,.35)}
+.empty h3{margin:0;font-size:18px}
+.empty p{margin:0;color:var(--muted);font-size:14px;max-width:430px}
+.days{display:flex;flex-direction:column;gap:14px}
+.day{padding:15px 17px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.day-title h3{margin:0;font-size:16.5px;display:flex;align-items:center;gap:9px;font-weight:700;flex-wrap:wrap}
+.day-title span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.day-sum{text-align:right}
+.day-sum strong{color:var(--gold-2);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;display:block;line-height:1.2}
+.day-sum small{color:var(--muted);font-size:11.5px}
+.day-today{border-color:rgba(251,191,36,.5);box-shadow:0 0 0 1px rgba(251,191,36,.24),0 18px 44px rgba(0,0,0,.4)}
+.day-today .day-title h3{color:var(--gold-3)}
+.badge-today{font-size:10px;letter-spacing:.7px;text-transform:uppercase;background:linear-gradient(140deg,var(--gold-3),var(--gold-2));color:#3b0707;border-radius:6px;padding:2px 7px;font-weight:800;box-shadow:0 2px 10px rgba(245,158,11,.4)}
+.total-block{margin-top:30px;padding:30px 24px 24px;text-align:center;position:relative;overflow:hidden}
+.total-label{font-size:12.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.total-value{display:block;font-size:clamp(36px,6.5vw,58px);font-weight:800;color:#fde68a;letter-spacing:-1px;line-height:1.08;margin:9px 0 4px;font-variant-numeric:tabular-nums;text-shadow:0 0 44px rgba(251,191,36,.32)}
+.total-meta{color:var(--soft);font-size:14px}
+.total-rows{max-width:680px;margin:20px auto 0;text-align:left;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}
+.tr-row{display:flex;align-items:center;gap:11px;padding:12px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tr-row:last-child{border-bottom:0}
+.tr-dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:var(--gold-2);box-shadow:0 0 10px var(--gold-2)}
+.tr-name{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-name small{display:block;color:var(--muted);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tr-count{color:var(--muted);font-size:12px;white-space:nowrap}
+.tr-sum{font-weight:800;color:var(--gold-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{margin-top:30px;text-align:center;color:rgba(254,202,202,.75);font-size:13px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.foot p{margin:0}
+.link-danger{background:none;border:0;color:var(--danger);cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px;font-family:inherit;padding:0}
+.link-danger:hover{color:#fca5a5}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(20,3,3,.68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.modal{width:min(520px,100%);max-height:calc(100vh - 40px);overflow-y:auto;padding:22px;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.modal-head h3{margin:0;font-size:20px;line-height:1.25}
+.modal-sub{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+.form{display:flex;flex-direction:column;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.field input,.field textarea{font-family:inherit;font-size:15px;font-weight:500;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:11px;padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;line-height:1.45}
+.field input:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.18)}
+.field input::placeholder{color:rgba(254,202,202,.55)}
+.field input[type="date"],.field input[type="time"]{color-scheme:dark;font-variant-numeric:tabular-nums}
+.field textarea{resize:vertical;min-height:58px;font-size:14.5px;font-weight:400;text-transform:none;letter-spacing:0}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.file-row{position:relative;border:1.5px dashed rgba(254,202,202,.45);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:border-color .2s,background .2s;background:rgba(0,0,0,.18);text-transform:none;letter-spacing:0;font-weight:600;color:var(--soft);font-size:13.5px;width:100%}
+.file-row svg{width:22px;height:22px;stroke:currentColor;fill:none}
+.file-row:hover{border-color:var(--gold);background:rgba(251,191,36,.09)}
+.file-row input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-name{font-size:12.5px;color:var(--muted);min-height:18px;text-align:center;text-transform:none;letter-spacing:0;font-weight:500;word-break:break-all}
+.field-hint{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;text-align:left}
+.field-hint b{color:var(--soft);font-variant-numeric:tabular-nums}
+.quick-amounts{display:flex;flex-wrap:wrap;gap:7px}
+.quick-amounts button{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.12);color:#fde68a;border-radius:999px;padding:6px 13px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s,transform .15s;font-variant-numeric:tabular-nums}
+.quick-amounts button:hover{background:rgba(251,191,36,.26);transform:translateY(-1px)}
+.quick-amounts button[aria-pressed="true"]{background:linear-gradient(140deg,var(--gold-3),var(--gold-2));color:#3b0707;border-color:transparent}
+.file-prev{max-height:130px;max-width:100%;border-radius:10px;border:1px solid var(--border);display:block;margin:0 auto}
+.form-error{color:#fecaca;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);padding:9px 12px;border-radius:10px;font-size:13.5px;margin:0;text-align:left;font-weight:500;text-transform:none;letter-spacing:0}
+.form-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.confirm-body{margin:0 0 14px;color:var(--soft);font-size:15px;line-height:1.55}
+.confirm-body b{color:#fff}
+.confirm-note{color:var(--muted);font-size:12.5px}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(15,2,2,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;animation:fade .18s ease;cursor:zoom-out}
+.lightbox img{max-width:min(900px,94vw);max-height:68vh;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.22);object-fit:contain;cursor:default}
+.lightbox p{color:var(--soft);font-size:14px;margin:0;text-align:center;max-width:640px;cursor:default}
+.lightbox-close{position:absolute;top:16px;right:18px;width:44px;height:44px;font-size:28px;color:#fff;background:rgba(255,255,255,.1);border-radius:12px;border:1px solid rgba(255,255,255,.2);cursor:pointer}
+.toasts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:92vw}
+.toast{background:rgba(48,9,9,.96);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.55);animation:toast-in .28s ease;pointer-events:auto;text-align:center;max-width:92vw;transition:opacity .3s}
+.toast.err{border-color:rgba(239,68,68,.55);color:#fecaca}
+@keyframes toast-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.top{position:static}.brand-text small,.today{display:none}.stats{gap:10px;margin-top:18px}.section{margin-top:24px}.accounts-grid{grid-template-columns:1fr}.day-head{flex-direction:column;align-items:flex-start;gap:6px}.day-sum{text-align:left}.form-row{grid-template-columns:1fr}.tr-count{display:none}.modal{padding:18px}.wrap{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="bg-decor" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">₽</span>
+    <span class="brand-text"><strong class="brand-title">Красная касса</strong><small>Личный учёт пополнений</small></span>
+    <h1 class="visually-hidden">Красная касса — учёт пополнений</h1>
+  </div>
+  <span class="today" id="todayLabel"></span>
+</header>
+
+<main class="wrap">
+  <section class="stats" aria-label="Статистика">
+    <article class="stat glass"><small class="stat-l">За сегодня</small><strong class="stat-v" id="statToday">+0 ₽</strong><em class="stat-f" id="statTodayMeta">—</em></article>
+    <article class="stat glass"><small class="stat-l">Пополнений всего</small><strong class="stat-v" id="statTopups">0</strong><em class="stat-f" id="statTopupsMeta">—</em></article>
+    <article class="stat glass"><small class="stat-l">Счетов</small><strong class="stat-v" id="statAccounts">0</strong><em class="stat-f" id="statAccountsMeta">—</em></article>
+    <article class="stat glass stat-gold"><small class="stat-l">Заработано всего</small><strong class="stat-v" id="statTotal">0 ₽</strong><em class="stat-f" id="statTotalMeta">—</em></article>
+  </section>
+
+  <section class="section" aria-label="Счета">
+    <div class="section-head">
+      <div><h2>Счета</h2><p>Каждая карточка — свой источник дохода</p></div>
+      <button class="btn btn-green" id="btnNewAccount" type="button"><span aria-hidden="true">+</span>&nbsp;Создать</button>
+    </div>
+    <div class="move-banner hidden" id="moveBanner">
+      <span>Переместить счёт: зажмите карточку и перетащите её в новое место, или нажмите на позицию вставки</span>
+      <button class="btn btn-ghost btn-small" id="moveDone" type="button">Готово</button>
+    </div>
+    <div class="accounts-grid" id="accountsGrid"></div>
+    <div class="empty glass hidden" id="emptyAccounts">
+      <span class="empty-ico" aria-hidden="true">₽</span>
+      <h3>Пока нет счетов</h3>
+      <p>Создайте первый счёт — и начните считать, сколько вы зарабатываете.</p>
+      <button class="btn btn-green" id="emptyCreateBtn" type="button">+&nbsp;Создать первый счёт</button>
+    </div>
+  </section>
+
+  <section class="section" aria-label="По дням">
+    <div class="section-head">
+      <div><h2>По дням</h2><p>Каждый день — отдельно</p></div>
+    </div>
+    <div class="days" id="daysList"></div>
+    <div class="empty glass hidden" id="emptyDays">
+      <h3>Пока нет пополнений</h3>
+      <p>Добавьте первое пополнение в счёте — оно появится здесь.</p>
+    </div>
+  </section>
+
+  <section class="total-block glass" aria-label="Заработано всего">
+    <small class="total-label">Заработано всего</small>
+    <strong class="total-value" id="totalBig">0 ₽</strong>
+    <span class="total-meta" id="totalMeta">—</span>
+    <div class="total-rows" id="totalRows"></div>
+  </section>
+
+  <footer class="foot">
+    <p>Данные хранятся только в этом браузере (localStorage). Файл никуда не отправляется.</p>
+    <button class="link-danger" id="btnReset" type="button">Очистить все данные</button>
+  </footer>
+</main>
+
+<div class="overlay hidden" id="modalOverlay"><div class="modal glass-strong" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div></div>
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Скриншот пополнения">
+  <button class="icon-btn lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть скриншот">×</button>
+  <img id="lightboxImg" alt="Скриншот пополнения">
+  <p id="lightboxCaption"></p>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var LS_KEY = 'red-cash-tracker-v1';
+  var PALETTE = ['#fbbf24', '#fb7185', '#f97316', '#fcd34d', '#fda4af', '#fde047'];
+  var MAX_SHOT_BYTES = 8 * 1024 * 1024;
+
+  var ICO_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+  var ICO_DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  var ICO_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+  var ICO_MOVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>';
+  var ICO_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg>';
+
+  var state = loadState();
+  var pendingMoveId = null;
+  var dragId = null;
+  var currentTxFile = null;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function todayParts() { var d = new Date(); return { date: todayKey(), time: p2(d.getHours()) + ':' + p2(d.getMinutes()) }; }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+  function money(n) { return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(Math.round(n)); }
+  function signed(n) { return (n >= 0 ? '+' : '−') + money(Math.abs(n)); }
+  function fmtExact(dateStr, timeStr) {
+    if (!dateStr) return '';
+    var q = dateStr.split('-');
+    var d = new Date(+q[0], +q[1] - 1, +q[2]);
+    var s = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    if (timeStr) s += ', ' + timeStr;
+    return s;
+  }
+  function fmtCreated(ms) {
+    var d = new Date(ms);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+  function fmtDateLong(iso) {
+    var q = iso.split('-'); if (q.length !== 3) return iso;
+    return new Date(+q[0], +q[1] - 1, +q[2]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function dayWeekday(iso) {
+    var q = iso.split('-');
+    var s = new Date(+q[0], +q[1] - 1, +q[2]).toLocaleDateString('ru-RU', { weekday: 'short' });
+    return capitalize(s.replace(/\.$/, ''));
+  }
+  function dayInfo(iso) {
+    var today = todayKey();
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var yDate = y.getFullYear() + '-' + p2(y.getMonth() + 1) + '-' + p2(y.getDate());
+    var long = fmtDateLong(iso), wd = dayWeekday(iso);
+    if (iso === today) return { main: 'Сегодня', badge: true, sub: long + ' · ' + wd };
+    if (iso === yDate) return { main: 'Вчера', badge: false, sub: long + ' · ' + wd };
+    return { main: long, badge: false, sub: wd };
+  }
+  function findAccount(id) { for (var i = 0; i < state.accounts.length; i++) if (state.accounts[i].id === id) return state.accounts[i]; return null; }
+  function parseAmount(str) {
+    if (str == null) return NaN;
+    var s = String(str).replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+    if (!s) return NaN;
+    return Number(s);
+  }
+  function normalizeScreenshot(s) { return typeof s === 'string' && /^data:image\//.test(s) ? s : null; }
+  function validTx(t) {
+    return t && typeof t.id === 'string' && typeof t.amount === 'number' && isFinite(t.amount) &&
+      typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date);
+  }
+  function validAccount(a) {
+    return a && typeof a.id === 'string' && typeof a.name === 'string' && a.name.length <= 60 &&
+      Array.isArray(a.transactions) && a.transactions.every(validTx);
+  }
+  function normalizeTx(t) {
+    return {
+      id: t.id,
+      amount: Math.round(t.amount * 100) / 100,
+      date: t.date,
+      time: typeof t.time === 'string' && /^\d{2}:\d{2}$/.test(t.time) ? t.time : '00:00',
+      createdAt: typeof t.createdAt === 'number' && isFinite(t.createdAt) ? t.createdAt : Date.now(),
+      description: typeof t.description === 'string' ? t.description.slice(0, 500) : '',
+      screenshot: normalizeScreenshot(t.screenshot)
+    };
+  }
+  function normalizeState(raw) {
+    if (!raw || !Array.isArray(raw.accounts)) return { accounts: [] };
+    return {
+      accounts: raw.accounts.filter(validAccount).map(function (a) {
+        return {
+          id: a.id,
+          name: a.name.slice(0, 60),
+          accent: PALETTE.indexOf(a.accent) >= 0 ? a.accent : PALETTE[0],
+          createdAt: typeof a.createdAt === 'number' && isFinite(a.createdAt) ? a.createdAt : Date.now(),
+          transactions: a.transactions.map(normalizeTx)
+        };
+      })
+    };
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) return normalizeState(JSON.parse(raw));
+    } catch (e) {}
+    return { accounts: [] };
+  }
+  function saveState() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch (e) { showToast('Не удалось сохранить — браузер запретил или памяти мало', true); }
+  }
+  function render() {
+    renderHeader(); renderStats(); renderAccounts(); renderDays(); renderTotals();
+  }
+  function renderHeader() {
+    var d = new Date();
+    $('#todayLabel').textContent = capitalize(d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }));
+  }
+  function renderStats() {
+    var today = todayKey(), todaySum = 0, todayCount = 0, totalSum = 0, totalCount = 0, maxTx = 0, daySet = {};
+    state.accounts.forEach(function (a) {
+      a.transactions.forEach(function (t) {
+        totalSum += t.amount; totalCount++; daySet[t.date] = true;
+        if (t.amount > maxTx) maxTx = t.amount;
+        if (t.date === today) { todaySum += t.amount; todayCount++; }
+      });
+    });
+    $('#statToday').textContent = todayCount ? signed(todaySum) : '+0 ₽';
+    $('#statTodayMeta').textContent = todayCount ? todayCount + ' ' + plural(todayCount, 'пополнение', 'пополнения', 'пополнений') : 'нет пополнений';
+    $('#statTopups').textContent = totalCount;
+    $('#statTopupsMeta').textContent = totalCount ? 'максимум ' + signed(maxTx) : 'нет пополнений';
+    $('#statAccounts').textContent = state.accounts.length;
+    $('#statAccountsMeta').textContent = state.accounts.length ? 'активных' : 'нет счетов';
+    $('#statTotal').textContent = money(totalSum);
+    var dayCount = Object.keys(daySet).length;
+    $('#statTotalMeta').textContent = dayCount ? dayCount + ' ' + plural(dayCount, 'день', 'дня', 'дней') + ' с доходом' : 'нет дохода';
+  }
+  function txRow(acc, t, showAccount) {
+    var shot = t.screenshot
+      ? '<button class="tx-thumb" type="button" data-shot="' + esc(acc.id) + '::' + esc(t.id) + '" aria-label="Открыть скриншот"><img src="' + esc(t.screenshot) + '" alt=""></button>'
+      : '<span class="tx-thumb tx-thumb--empty" aria-hidden="true">' + ICO_IMG + '</span>';
+    var meta = [];
+    if (showAccount) meta.push(esc(acc.name));
+    meta.push(esc(fmtExact(t.date, t.time)));
+    return '<li class="tx">' + shot +
+      '<div class="tx-body"><div class="tx-desc' + (t.description ? '' : ' empty') + '">' + esc(t.description || 'Без описания') + '</div>' +
+      '<div class="tx-meta">' + meta.join(' · ') + '</div></div>' +
+      '<strong class="tx-amount">' + esc(signed(t.amount)) + '</strong>' +
+      '<button class="icon-btn" type="button" data-del-tx="' + esc(t.id) + '" data-acc="' + esc(acc.id) + '" aria-label="Удалить пополнение">' + ICO_TRASH + '</button></li>';
+  }
+  function renderAccounts() {
+    var grid = $('#accountsGrid');
+    var empty = $('#emptyAccounts');
+    grid.innerHTML = '';
+    state.accounts.forEach(function (acc) {
+      var sum = 0;
+      var list = acc.transactions.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      acc.transactions.forEach(function (t) { sum += t.amount; });
+      var count = list.length;
+      var meta = count ? count + ' ' + plural(count, 'пополнение', 'пополнения', 'пополнений') + ' · среднее ' + money(sum / count) : 'новый счёт';
+      var txHtml = list.slice(0, 6).map(function (t) { return txRow(acc, t, false); }).join('');
+      if (count > 6) txHtml += '<li class="tx-more">Ещё ' + (count - 6) + ' ' + plural(count - 6, 'пополнение', 'пополнения', 'пополнений') + ' — см. раздел «По дням»</li>';
+      var card = document.createElement('article');
+      card.className = 'account glass';
+      card.dataset.id = acc.id;
+      card.innerHTML =
+        '<div class="acc-head">' +
+          '<span class="acc-ico" aria-hidden="true">₽</span>' +
+          '<div class="acc-title"><h3>' + esc(acc.name) + '</h3><small>' + esc(meta) + '</small></div>' +
+          '<strong class="acc-total">' + esc(money(sum)) + '</strong>' +
+        '</div>' +
+        '<ul class="txs acc-txs">' + txHtml + '</ul>' +
+        '<div class="acc-add"><button class="btn btn-ghost btn-small" type="button" data-add="' + esc(acc.id) + '">' + ICO_PLUS + '<span>Пополнение</span></button></div>' +
+        '<div class="acc-footer">' +
+          '<span class="acc-created"><span>Создан</span><b>' + esc(fmtCreated(acc.createdAt)) + '</b></span>' +
+          '<button class="icon-btn acc-more" type="button" aria-label="Меню счёта" aria-expanded="false">' + ICO_DOTS + '</button>' +
+        '</div>' +
+        '<div class="acc-menu hidden" role="menu" aria-label="Действия счёта">' +
+          '<button class="acc-menu-item" type="button" data-action="move">' + ICO_MOVE + '<span>Переместить</span></button>' +
+          '<button class="acc-menu-item danger" type="button" data-action="delete">' + ICO_TRASH + '<span>Удалить</span></button>' +
+        '</div>';
+      grid.appendChild(card);
+    });
+    empty.classList.toggle('hidden', state.accounts.length > 0);
+    grid.classList.toggle('hidden', state.accounts.length === 0);
+  }
+  function renderDays() {
+    var list = $('#daysList');
+    var empty = $('#emptyDays');
+    var groups = {};
+    state.accounts.forEach(function (acc) {
+      acc.transactions.forEach(function (t) {
+        if (!groups[t.date]) groups[t.date] = { date: t.date, items: [], sum: 0, count: 0 };
+        var g = groups[t.date];
+        g.items.push({ acc: acc, tx: t });
+        g.sum += t.amount; g.count++;
+      });
+    });
+    var days = Object.keys(groups).sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });
+    list.innerHTML = '';
+    empty.classList.toggle('hidden', days.length > 0);
+    if (!days.length) return;
+    var today = todayKey();
+    days.forEach(function (d) {
+      var g = groups[d];
+      g.items.sort(function (a, b) { return (b.tx.createdAt || 0) - (a.tx.createdAt || 0); });
+      var info = dayInfo(d);
+      var card = document.createElement('article');
+      card.className = 'day glass' + (d === today ? ' day-today' : '');
+      var items = g.items.map(function (it) { return txRow(it.acc, it.tx, true); }).join('');
+      card.innerHTML =
+        '<header class="day-head"><div class="day-title"><h3>' + esc(info.main) + (info.badge ? ' <span class="badge-today">сегодня</span>' : '') + '</h3><span>' + esc(info.sub) + '</span></div>' +
+        '<div class="day-sum"><strong>' + esc(signed(g.sum)) + '</strong><small>' + g.count + ' ' + plural(g.count, 'пополнение', 'пополнения', 'пополнений') + '</small></div></header>' +
+        '<ul class="txs">' + items + '</ul>';
+      list.appendChild(card);
+    });
+  }
+  function renderTotals() {
+    var totalSum = 0, totalCount = 0, daySet = {};
+    state.accounts.forEach(function (a) { a.transactions.forEach(function (t) { totalSum += t.amount; totalCount++; daySet[t.date] = true; }); });
+    var dayCount = Object.keys(daySet).length;
+    $('#totalBig').textContent = money(totalSum);
+    $('#totalMeta').textContent = totalCount
+      ? totalCount + ' ' + plural(totalCount, 'пополнение', 'пополнения', 'пополнений') + ' · ' + dayCount + ' ' + plural(dayCount, 'день', 'дня', 'дней') + ' · ' + state.accounts.length + ' ' + plural(state.accounts.length, 'счёт', 'счёта', 'счетов')
+      : 'Добавьте первое пополнение — здесь появится статистика';
+    var rows = $('#totalRows');
+    rows.innerHTML = state.accounts.map(function (a) {
+      var sum = 0, n = a.transactions.length;
+      a.transactions.forEach(function (t) { sum += t.amount; });
+      return '<div class="tr-row">' +
+        '<span class="tr-dot" style="background:' + esc(a.accent) + ';box-shadow:0 0 10px ' + esc(a.accent) + '"></span>' +
+        '<div class="tr-name">' + esc(a.name) + '<small>создан ' + esc(fmtCreated(a.createdAt)) + '</small></div>' +
+        '<span class="tr-count">' + n + ' ' + plural(n, 'пополнение', 'пополнения', 'пополнений') + '</span>' +
+        '<strong class="tr-sum">' + esc(money(sum)) + '</strong></div>';
+    }).join('');
+    rows.style.display = state.accounts.length ? '' : 'none';
+  }
+  var overlay = $('#modalOverlay'), modalCard = $('#modalCard'), lastFocus = null;
+  function showModal(html) {
+    lastFocus = document.activeElement;
+    modalCard.innerHTML = html;
+    overlay.classList.remove('hidden');
+    var first = modalCard.querySelector('input, textarea');
+    if (first) { try { first.focus(); } catch (e) {} }
+  }
+  function closeModal() {
+    overlay.classList.add('hidden');
+    modalCard.innerHTML = '';
+    currentTxFile = null;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+  function showError(p, msg) {
+    if (!p) return;
+    p.textContent = msg;
+    p.classList.remove('hidden');
+  }
+  function hideError(p) { if (p) p.classList.add('hidden'); }
+  function showLoading() {
+    var btn = modalCard.querySelector('[data-loading]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Сохраняю…'; }
+  }
+  function showToast(msg, isErr) {
+    var box = $('#toasts');
+    var t = document.createElement('div');
+    t.className = 'toast' + (isErr ? ' err' : '');
+    t.textContent = msg;
+    box.appendChild(t);
+    setTimeout(function () {
+      t.style.opacity = '0';
+      setTimeout(function () { t.remove(); }, 320);
+    }, 2600);
+  }
+  function openScreenshot(acc, t) {
+    $('#lightboxImg').src = t.screenshot;
+    $('#lightboxCaption').textContent = acc.name + ' · ' + signed(t.amount) + ' · ' + fmtExact(t.date, t.time);
+    $('#lightbox').classList.remove('hidden');
+  }
+  function closeLightbox() {
+    $('#lightbox').classList.add('hidden');
+    $('#lightboxImg').src = '';
+  }
+  function openAccountModal() {
+    showModal(
+      '<div class="modal-head"><div><h3 id="modalTitle">Новый счёт</h3><p class="modal-sub">Счёт — это источник дохода, например «Фриланс» или «Подработка»</p></div>' +
+      '<button class="icon-btn" type="button" data-close aria-label="Закрыть">×</button></div>' +
+      '<form id="accForm" class="form" novalidate>' +
+      '<label class="field">Название счёта<input id="accName" type="text" maxlength="60" placeholder="например, Фриланс" autocomplete="off"></label>' +
+      '<p class="form-error hidden" id="accError" role="alert"></p>' +
+      '<div class="form-foot"><button class="btn btn-ghost" type="button" data-close>Отмена</button><button class="btn btn-green" type="submit">Создать</button></div>' +
+      '</form>');
+    var name = $('#accName');
+    name.addEventListener('input', function () { hideError($('#accError')); });
+    $('#accForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nm = name.value.trim();
+      if (!nm) { showError($('#accError'), 'Введите название счёта'); name.focus(); return; }
+      var now = Date.now();
+      var acc = { id: uid(), name: nm, accent: PALETTE[state.accounts.length % PALETTE.length], createdAt: now, transactions: [] };
+      state.accounts.push(acc);
+      saveState(); closeModal(); render();
+      showToast('Счёт «' + nm + '» создан');
+      setTimeout(function () { openTxModal(acc.id); }, 150);
+    });
+  }
+  function compressImage(file, ok, err) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) { err('Выберите файл изображения'); return; }
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var maxW = 900;
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) { err('Не удалось прочитать изображение'); return; }
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      try { ok(canvas.toDataURL('image/jpeg', 0.65)); } catch (e) { err('Не удалось обработать изображение'); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); err('Файл не является изображением'); };
+    img.src = url;
+  }
+  function openTxModal(accountId) {
+    var acc = findAccount(accountId);
+    if (!acc) return;
+    currentTxFile = null;
+    var now = todayParts();
+    var lastT = null;
+    if (acc.transactions.length) {
+      lastT = acc.transactions.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })[0];
+    }
+    var prefill = lastT ? String(Math.round(lastT.amount)) : '';
+    var hint = lastT
+      ? 'Подсказка: сумма прошлого пополнения — <b>' + esc(signed(lastT.amount)) + '</b> (можно изменить вручную)'
+      : 'Подсказка: выберите быструю сумму ниже или введите свою';
+    var chips = [30000, 40000, 50000, 100000].map(function (n) {
+      var active = prefill && Number(prefill) === n;
+      return '<button type="button" class="qa-btn" data-amount="' + n + '"' + (active ? ' aria-pressed="true"' : '') + '>' + esc(signed(n)) + '</button>';
+    }).join('');
+    showModal(
+      '<div class="modal-head"><div><h3 id="modalTitle">Новое пополнение</h3><p class="modal-sub">Счёт: ' + esc(acc.name) + '</p></div>' +
+      '<button class="icon-btn" type="button" data-close aria-label="Закрыть">×</button></div>' +
+      '<form id="txForm" class="form" novalidate>' +
+      '<label class="field">Сумма, ₽<input id="txAmount" type="text" inputmode="decimal" placeholder="например, 30000" autocomplete="off" value="' + esc(prefill) + '"></label>' +
+      '<p class="field-hint" id="txAmountHint">' + hint + '</p>' +
+      '<div class="quick-amounts" role="group" aria-label="Быстрый выбор суммы">' + chips + '</div>' +
+      '<div class="form-row">' +
+        '<label class="field">Дата<input id="txDate" type="date" value="' + esc(now.date) + '"></label>' +
+        '<label class="field">Время<input id="txTime" type="time" value="' + esc(now.time) + '"></label>' +
+      '</div>' +
+      '<label class="field">Как это сделал?<textarea id="txDesc" rows="2" maxlength="500" placeholder="Что заработал, за что, за кого…"></textarea></label>' +
+      '<div class="field">Скриншот' +
+        '<label class="file-row">' + ICO_IMG + '<span>Выбрать файл</span><input id="txShot" type="file" accept="image/*" aria-label="Скриншот"></label>' +
+        '<div class="file-name" id="txFileName">Файл не выбран</div>' +
+        '<img class="file-prev hidden" id="txFilePrev" alt="Предпросмотр скриншота">' +
+      '</div>' +
+      '<p class="form-error hidden" id="txError" role="alert"></p>' +
+      '<div class="form-foot"><button class="btn btn-ghost" type="button" data-close>Отмена</button>' +
+      '<button class="btn btn-green" type="submit" data-loading>+ Добавить</button></div>' +
+      '</form>');
+    var amount = $('#txAmount'), shotInput = $('#txShot');
+    amount.addEventListener('input', function () {
+      hideError($('#txError'));
+      $all('.qa-btn').forEach(function (x) { x.removeAttribute('aria-pressed'); });
+    });
+    $all('.qa-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        amount.value = b.dataset.amount;
+        $all('.qa-btn').forEach(function (x) {
+          if (x === b) x.setAttribute('aria-pressed', 'true'); else x.removeAttribute('aria-pressed');
+        });
+        amount.focus();
+        hideError($('#txError'));
+      });
+    });
+    shotInput.addEventListener('change', function () {
+      var f = shotInput.files && shotInput.files[0];
+      currentTxFile = f || null;
+      $('#txFileName').textContent = f ? f.name : 'Файл не выбран';
+      var prev = $('#txFilePrev');
+      if (f && f.type && f.type.indexOf('image/') === 0) {
+        var r = new FileReader();
+        r.onload = function () { prev.src = r.result; prev.classList.remove('hidden'); };
+        r.readAsDataURL(f);
+      } else {
+        prev.classList.add('hidden'); prev.src = '';
+      }
+    });
+    var form = $('#txForm');
+    var isValidDate = function (s) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+      var q = s.split('-');
+      var d = new Date(+q[0], +q[1] - 1, +q[2]);
+      return d.getFullYear() === +q[0] && d.getMonth() === +q[1] - 1 && d.getDate() === +q[2];
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('#txError');
+      var parsed = parseAmount(amount.value);
+      if (!isFinite(parsed) || parsed <= 0) { showError(err, 'Введите сумму больше нуля'); amount.focus(); return; }
+      var date = $('#txDate').value;
+      if (!isValidDate(date)) { showError(err, 'Укажите корректную дату'); $('#txDate').focus(); return; }
+      var time = $('#txTime').value || now.time;
+      if (!/^\d{2}:\d{2}$/.test(time)) time = now.time;
+      var desc = $('#txDesc').value.trim();
+      var file = currentTxFile;
+      var myForm = form;
+      if (file && file.size > MAX_SHOT_BYTES) { showError(err, 'Скриншот слишком большой (максимум 8 МБ)'); return; }
+      showLoading();
+      var finish = function (screenshot) {
+        var t = { id: uid(), amount: Math.round(parsed * 100) / 100, date: date, time: time, createdAt: Date.now(), description: desc.slice(0, 500), screenshot: screenshot || null };
+        acc.transactions.push(t);
+        saveState(); closeModal(); render();
+        showToast('Пополнение ' + signed(t.amount) + ' добавлено');
+      };
+      if (file) {
+        compressImage(file, finish, function (m) { showError(err, m); var b = myForm.querySelector('[data-loading]'); if (b) { b.disabled = false; b.textContent = '+ Добавить'; } });
+      } else {
+        finish(null);
+      }
+    });
+  }
+  function showConfirm(title, bodyHtml, confirmLabel, onConfirm) {
+    showModal(
+      '<div class="modal-head"><div><h3 id="modalTitle">' + esc(title) + '</h3></div>' +
+      '<button class="icon-btn" type="button" data-close aria-label="Закрыть">×</button></div>' +
+      '<p class="confirm-body">' + bodyHtml + '</p>' +
+      '<div class="form-foot"><button class="btn btn-ghost" type="button" data-close>Отмена</button>' +
+      '<button class="btn btn-danger" id="confirmYes" type="button">' + esc(confirmLabel) + '</button></div>');
+    var cancelBtn = modalCard.querySelector('[data-close]');
+    if (cancelBtn) { try { cancelBtn.focus(); } catch (e) {} }
+    $('#confirmYes').addEventListener('click', function () { closeModal(); onConfirm(); });
+  }
+  function askDeleteTx(txId, accountId) {
+    var acc = findAccount(accountId);
+    if (!acc) return;
+    var tx = null;
+    acc.transactions.forEach(function (t) { if (t.id === txId) tx = t; });
+    if (!tx) return;
+    showConfirm(
+      'Удалить пополнение?',
+      '<b>' + esc(signed(tx.amount)) + '</b> — «' + esc(acc.name) + '» будет удалено безвозвратно.<br><span class="confirm-note">' + esc(fmtExact(tx.date, tx.time)) + '</span>',
+      'Удалить',
+      function () {
+        acc.transactions = acc.transactions.filter(function (t) { return t.id !== txId; });
+        saveState(); render(); showToast('Пополнение удалено');
+      });
+  }
+  function askDeleteAccount(accountId) {
+    var acc = findAccount(accountId);
+    if (!acc) return;
+    var n = acc.transactions.length;
+    showConfirm(
+      'Удалить счёт и всё содержимое?',
+      'Счёт <b>«' + esc(acc.name) + '»</b> и все его <b>' + n + ' ' + plural(n, 'пополнение', 'пополнения', 'пополнений') + '</b> будут удалены безвозвратно.',
+      'Удалить счёт',
+      function () {
+        state.accounts = state.accounts.filter(function (a) { return a.id !== accountId; });
+        saveState(); render(); showToast('Счёт «' + acc.name + '» удалён');
+      });
+  }
+  function askResetAll() {
+    if (!state.accounts.length) { showToast('Пока нет данных для удаления'); return; }
+    var total = state.accounts.reduce(function (s, a) { return s + a.transactions.length; }, 0);
+    showConfirm(
+      'Очистить все данные?',
+      'Удалены будут все счёта (' + state.accounts.length + ') и все пополнения (' + total + '). Это действие необратимо.',
+      'Удалить все',
+      function () {
+        state.accounts = [];
+        saveState(); render(); showToast('Все данные удалены');
+      });
+  }
+  function closeAllMenus() {
+    $all('.acc-menu').forEach(function (m) { m.classList.add('hidden'); });
+    $all('.acc-more').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  function toggleMenu(btn) {
+    var card = btn.closest('.account');
+    if (!card) return;
+    var menu = card.querySelector('.acc-menu');
+    var wasHidden = menu.classList.contains('hidden');
+    closeAllMenus();
+    if (wasHidden) {
+      menu.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+  function clearDropMarks() {
+    $all('.account.drop-before,.account.drop-after').forEach(function (c) { c.classList.remove('drop-before', 'drop-after'); });
+  }
+  function enterMoveMode(id) {
+    closeAllMenus();
+    pendingMoveId = id;
+    $('#moveBanner').classList.remove('hidden');
+    $all('.account').forEach(function (c) {
+      var on = c.dataset.id === id;
+      c.classList.toggle('moving', on);
+      c.draggable = on;
+    });
+    var card = $('.account.moving');
+    if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function exitMoveMode() {
+    pendingMoveId = null; dragId = null;
+    $all('.account').forEach(function (c) {
+      c.draggable = false;
+      c.classList.remove('moving', 'dragging', 'drop-before', 'drop-after');
+    });
+    $('#moveBanner').classList.add('hidden');
+  }
+  function cardAtPoint(x, y) {
+    var el = document.elementFromPoint(x, y);
+    return el ? el.closest('.account') : null;
+  }
+  function moveAccount(draggedId, targetId, before) {
+    var fromIndex = state.accounts.findIndex(function (a) { return a.id === draggedId; });
+    var toIndex = state.accounts.findIndex(function (a) { return a.id === targetId; });
+    if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+    var item = state.accounts.splice(fromIndex, 1)[0];
+    toIndex = state.accounts.findIndex(function (a) { return a.id === targetId; });
+    if (!before) toIndex += 1;
+    state.accounts.splice(toIndex, 0, item);
+  }
+  function placeMovedCard(cardEl, x, y) {
+    if (!pendingMoveId) return;
+    var r = cardEl.getBoundingClientRect();
+    var before = x < r.left + r.width / 2;
+    moveAccount(pendingMoveId, cardEl.dataset.id, before);
+    exitMoveMode(); saveState(); render(); showToast('Счёт перемещён');
+  }
+  function dragstartHandler(e) {
+    var card = e.target.closest('.account');
+    if (!card || !card.classList.contains('moving')) { e.preventDefault(); return; }
+    dragId = card.dataset.id;
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragId); } catch (err) {}
+    card.classList.add('dragging');
+    try { e.dataTransfer.setDragImage(card, 90, 40); } catch (err) {}
+  }
+  function dragOverHandler(e) {
+    if (!dragId) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+    clearDropMarks();
+    var card = cardAtPoint(e.clientX, e.clientY);
+    if (card && card.dataset.id !== dragId) {
+      var r = card.getBoundingClientRect();
+      card.classList.add(e.clientX < r.left + r.width / 2 ? 'drop-before' : 'drop-after');
+    }
+  }
+  function dropHandler(e) {
+    if (!dragId) return;
+    e.preventDefault();
+    var card = cardAtPoint(e.clientX, e.clientY);
+    if (card && card.dataset.id !== dragId) {
+      var r = card.getBoundingClientRect();
+      var before = e.clientX < r.left + r.width / 2;
+      moveAccount(dragId, card.dataset.id, before);
+    }
+    exitMoveMode(); saveState(); render(); showToast('Счёт перемещён');
+  }
+  function dragEndHandler() {
+    clearDropMarks();
+    dragId = null;
+  }
+  // ─── глобальные обработчики и инициализация ────────────────
+  function resolveShot(str) {
+    var parts = str.split('::');
+    var acc = findAccount(parts[0]);
+    if (!acc) return null;
+    for (var i = 0; i < acc.transactions.length; i++) {
+      if (acc.transactions[i].id === parts[1]) return { acc: acc, tx: acc.transactions[i] };
+    }
+    return null;
+  }
+  function onDocumentClick(e) {
+    var more = e.target.closest('.acc-more');
+    if (more) { toggleMenu(more); return; }
+    var item = e.target.closest('[data-action]');
+    if (item) {
+      var card2 = item.closest('.account');
+      var accId = card2 && card2.dataset.id;
+      var act = item.dataset.action;
+      closeAllMenus();
+      if (act === 'move') enterMoveMode(accId);
+      else if (act === 'delete') askDeleteAccount(accId);
+      return;
+    }
+    var shot = e.target.closest('[data-shot]');
+    if (shot) {
+      var rec = resolveShot(shot.dataset.shot);
+      if (rec) openScreenshot(rec.acc, rec.tx);
+      return;
+    }
+    if (pendingMoveId) {
+      var card = e.target.closest('.account');
+      if (card && card.dataset.id !== pendingMoveId) placeMovedCard(card, e.clientX, e.clientY);
+      return;
+    }
+    var add = e.target.closest('[data-add]');
+    if (add) { openTxModal(add.dataset.add); return; }
+    var del = e.target.closest('[data-del-tx]');
+    if (del) { askDeleteTx(del.dataset.delTx, del.dataset.acc); return; }
+    if (!e.target.closest('.acc-menu')) closeAllMenus();
+  }
+  // ─── клавиатура ───
+  function onKeydown(e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#lightbox').classList.contains('hidden')) { closeLightbox(); return; }
+    if (!overlay.classList.contains('hidden')) { closeModal(); return; }
+    if (document.querySelector('.acc-menu:not(.hidden)')) { closeAllMenus(); return; }
+    if (pendingMoveId) exitMoveMode();
+  }
+  // ─── события ───
+  function init() {
+    var grid = $('#accountsGrid');
+    $('#btnNewAccount').addEventListener('click', openAccountModal);
+    $('#emptyCreateBtn').addEventListener('click', openAccountModal);
+    $('#moveDone').addEventListener('click', exitMoveMode);
+    $('#btnReset').addEventListener('click', askResetAll);
+    $('#lightboxClose').addEventListener('click', closeLightbox);
+    $('#lightbox').addEventListener('click', function (e) { if (e.target === this) closeLightbox(); });
+    modalCard.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    grid.addEventListener('dragstart', dragstartHandler);
+    grid.addEventListener('dragover', dragOverHandler);
+    grid.addEventListener('drop', dropHandler);
+    grid.addEventListener('dragend', dragEndHandler);
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('keydown', onKeydown);
+    window.addEventListener('beforeunload', function () { try { saveState(); } catch (e) {} });
+    render();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
